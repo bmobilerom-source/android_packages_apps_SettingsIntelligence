@@ -24,6 +24,7 @@ import android.util.Log;
 import android.util.Pair;
 import android.view.View;
 
+import com.android.settings.intelligence.search.ChildSafeSearchHelper;
 import com.android.settings.intelligence.search.indexing.DatabaseIndexingManager;
 import com.android.settings.intelligence.search.indexing.IndexData;
 import com.android.settings.intelligence.search.indexing.IndexingCallback;
@@ -63,7 +64,9 @@ public class SearchFeatureProviderImpl implements SearchFeatureProvider {
         final List<SearchQueryTask> tasks = new ArrayList<>();
         final String cleanQuery = cleanQuery(query);
         tasks.add(DatabaseResultTask.newTask(context, getSiteMapManager(), cleanQuery));
-        tasks.add(InstalledAppResultTask.newTask(context, getSiteMapManager(), cleanQuery));
+        if (!ChildSafeSearchHelper.isSearchRestricted(context)) {
+            tasks.add(InstalledAppResultTask.newTask(context, getSiteMapManager(), cleanQuery));
+        }
         tasks.add(AccessibilityServiceResultTask.newTask(context, getSiteMapManager(), cleanQuery));
         tasks.add(InputDeviceResultTask.newTask(context, getSiteMapManager(), cleanQuery));
         return tasks;

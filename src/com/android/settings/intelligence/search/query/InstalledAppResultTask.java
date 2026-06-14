@@ -30,6 +30,7 @@ import com.android.settings.intelligence.nano.SettingsIntelligenceLogProto;
 import com.android.settings.intelligence.search.AppSearchResult;
 import com.android.settings.intelligence.search.ResultPayload;
 import com.android.settings.intelligence.search.SearchResult;
+import com.android.settings.intelligence.search.ChildSafeSearchHelper;
 import com.android.settings.intelligence.search.indexing.DatabaseIndexingUtils;
 import com.android.settings.intelligence.search.sitemap.HighlightableMenu;
 import com.android.settings.intelligence.search.sitemap.SiteMapManager;
@@ -68,6 +69,9 @@ public class InstalledAppResultTask extends SearchQueryTask.QueryWorker {
 
     @Override
     protected List<? extends SearchResult> query() {
+        if (ChildSafeSearchHelper.isSearchRestricted(mContext)) {
+            return new ArrayList<>();
+        }
         final List<AppSearchResult> results = new ArrayList<>();
 
         List<ApplicationInfo> appsInfo = mPackageManager.getInstalledApplications(

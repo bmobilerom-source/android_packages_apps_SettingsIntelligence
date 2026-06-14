@@ -30,6 +30,7 @@ import android.util.Log;
 import android.view.ContextThemeWrapper;
 
 import com.android.settings.intelligence.R;
+import com.android.settings.intelligence.search.ChildSafeSearchHelper;
 import com.android.settings.intelligence.search.ResultPayload;
 import com.android.settings.intelligence.search.ResultPayloadUtils;
 import com.android.settings.intelligence.search.SearchResult;
@@ -121,6 +122,16 @@ public class CursorToSearchResultConverter {
 
     private SearchResult buildSingleSearchResultFromCursor(SiteMapManager siteMapManager,
             Map<String, Context> contextMap, Cursor cursor, int baseRank) {
+        if (ChildSafeSearchHelper.isSearchRestricted(mContext)) {
+            final String className = cursor.getString(cursor.getColumnIndexOrThrow(
+                    IndexDatabaseHelper.IndexColumns.CLASS_NAME));
+            final String targetClass = cursor.getString(cursor.getColumnIndex(
+                    IndexDatabaseHelper.IndexColumns.INTENT_TARGET_CLASS));
+            if (ChildSafeSearchHelper.isBlockedSearchTarget(className)
+                    || ChildSafeSearchHelper.isBlockedSearchTarget(targetClass)) {
+                return null;
+            }
+        }
         final String pkgName = cursor.getString(cursor.getColumnIndexOrThrow(
                 IndexDatabaseHelper.IndexColumns.DATA_PACKAGE));
         final String title = cursor.getString(cursor.getColumnIndexOrThrow(
